@@ -1,0 +1,14 @@
+{
+  "name": "coinscanner-upbit",
+  "version": "3.4.0",
+  "description": "CoinScanner UPBIT v3.4 - Real-time Upbit Data Collector & AI Analysis Exporter (No Auto-Price Fabrication)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test:unit": "node --test tests/unit.test.mjs",
+    "test:live": "node --test tests/live-api.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
