@@ -1,0 +1,89 @@
+name: CoinScanner v3.6.1 Full Market Data (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      use_ws:
+        description: "Phase 1 중 업비트 WebSocket 실시간 체결·호가 병행 수집"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-coinscanner"
+  cancel-in-progress: false
+
+jobs:
+  collect-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js & Check docs/app.js syntax
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate JavaScript Syntax (node --check)
+        run: node --check docs/app.js
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Offline Integrity Tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Restore incremental candle cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/candles_cache.json.gz
+          key: coinscanner-v361-candles-${{ github.run_id }}
+          restore-keys: |
+            coinscanner-v361-candles-
+
+      - name: Collect Full KRW Market Data (Raw + Lite JSON)
+        run: |
+          WS_FLAG=""
+          if [ "${{ inputs.use_ws }}" != "false" ]; then
+            WS_FLAG="--use-ws"
+          fi
+          python scripts/collect_full_market.py \
+            --out docs/data/full_market_data.json \
+            --lite-out docs/data/full_market_analysis_lite.json \
+            --cache .cache/candles_cache.json.gz \
+            $WS_FLAG
+
+      - name: Upload JSON Artifacts (No Git History Bloat)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coinscanner-v361-json-outputs
+          path: |
+            docs/data/full_market_data.json
+            docs/data/full_market_analysis_lite.json
+          retention-days: 7
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages Artifact (docs/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

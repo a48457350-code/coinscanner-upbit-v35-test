@@ -1,18 +1,23 @@
-# CoinScanner UPBIT v3.4
+# CoinScanner v3.6.1 FULL MARKET DATA (FIX)
 
-실시간 업비트 데이터 수집 및 AI(Gemini/ChatGPT) 독립 분석용 데이터 전달에 집중한 Cloudflare Workers 버전입니다.
+업비트(UPBIT) 원화마켓(KRW) **전 종목 정밀 데이터 수집 전용** 시스템 (v3.6 독립 검증 오류 수정판, 내부 버전 `v3.6.1`).
 
-## v3.4 핵심 변경 사항
-1. **임의 타점 산출 완전 제거**: `computeTradePlan()` 및 강제 진입가·손절가·익절가 계산 로직을 모두 제거했습니다.
-2. **1차 15종목 선별 + 5종목 유효 보충**: 전체 원화마켓 시세에서 15종목을 선별한 뒤 상위 5종목부터 정밀 분석하며, 데이터 부족(무결성 실패) 시 다음 후보를 자동 추가 분석합니다.
-3. **1·3·5·15·30분 체결 수급 & 가격대별 체결 집계**: 매수/매도 체결대금, 순매수대금, 체결강도, 거래대금 증가율과 함께 `JSON 다운로드`에는 체결 원본 전체(`rawTrades`), `복사`에는 압축 수급 + 가격대별 체결 집계(`priceLevelAggregation`)를 제공합니다.
-4. **7개 타임프레임 최소 120봉 수집**: 1·3·5·15·30·60분봉 및 일봉 각 120개를 수집해 지지선·저항선(20/60/120봉), ATR(14), VWAP, RSI(14), MACD를 계산합니다.
-5. **호가 원본·변화량 & 해석 주의**: 호가창 원본, 매수벽·매도벽 가격/잔량, 스프레드, 2회 스냅샷 변화량을 제공하며 호가잔량 감소를 실제 체결로 단정하지 않도록 명시했습니다.
-6. **안정성 강화**: 메모리 TTL 캐싱, 호출 속도 제한(110ms pacing), HTTP 429 지수 백오프 재시도, 요청 타임아웃(8초)을 구현했습니다.
-7. **Gemini 자동 분석 명령어 내장**: `Gemini 분석용 복사` 클릭 시 지정된 `[Gemini 자동 분석 명령어]`와 압축 데이터가 함께 복사됩니다.
+## v3.6.1 주요 수정 내역
+1. **`docs/app.js` 문법 오류 수정**: `join("\n")` 줄바꿈 이스케이프 오류 수정, `catch (_err)` 표준 바인딩 적용, GitHub Actions `node --check docs/app.js` 검사 추가.
+2. **전 종목 정밀 수집 유지**: 상위 5종목 제한 및 스크리닝 제외 금지 유지.
+3. **체결 수집 확장 및 WebSocket 연속 브리지**: 체결 1회 요청 `count=500`, 최대 20페이지(최대 10,000건) 페이지네이션 + Phase 1 중 WebSocket(`trade`/`orderbook`/`ticker`) 백그라운드 수집 병합 및 REST-WS 연속 구간 조기 종료.
+4. **불완전 수급 엄격 차단**: 30분 체결 범위 미충족 또는 페이지네이션 중간 API 오류 시 절대 `OK` 처리하지 않고 `PARTIAL` 및 `data_completeness: "INCOMPLETE"` 명시.
+5. **Phase 2 시각 동기화 및 오래된 데이터 표시**: 전체 캔들 수집 완료 후 체결·시세·호가를 연속 갱신하며, 요소별 실제 시각·경과 시간·시차를 기록하고 기준 초과 시 `is_stale: true` 및 `STALE` 배지 표시.
+6. **이중 JSON 출력 (전체 원본 + 분석용 경량)**:
+   - `docs/data/full_market_data.json`: 전체 원본(7시간대 120봉·전체 호가·원본 체결 포함)
+   - `docs/data/full_market_analysis_lite.json`: 전 종목 분석용 경량 JSON(전 종목 핵심 호가·수급·7개 시간대 기술적 지표·최신 캔들 포함)
+7. **GitHub 용량 제한 검증 및 대용량 반복 커밋 방지**: 50MB 경고 / 100MB 하드 제한 검증, `.gitignore` 차단, `actions/deploy-pages` 기반 배포로 git 이력 비대화 방지.
+8. **수동 워크플로우 기본화**: 30분 자동 `schedule` 제거, `workflow_dispatch` 수동 실행 유지.
 
-## 로컬 테스트
+## 실행 및 검증 명령어
 ```bash
-npm run test:unit
-npm run test:live
+pip install -r requirements.txt
+node --check docs/app.js
+python -m unittest discover -s tests -v
+python scripts/verify_live.py
 ```

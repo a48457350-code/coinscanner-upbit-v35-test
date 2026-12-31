@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoinScanner v3.6.1 FULL MARKET DATA</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>CoinScanner v3.6.1 FULL MARKET DATA</h1>
+        <div class="subtitle" id="metaLine">업비트 원화마켓 전 종목 정밀 데이터 로딩 중...</div>
+      </div>
+      <div class="actions">
+        <button id="downloadLiteBtn" class="lite">⬇️ 분석용 경량 JSON 다운로드</button>
+        <button id="downloadFullBtn">⬇️ 전체 원본 JSON 다운로드</button>
+        <button id="copyDiagBtn" class="secondary">📋 수집 상태 복사</button>
+        <button id="refreshBtn" class="secondary">🔄 새로고침</button>
+      </div>
+    </header>
+
+    <div class="notice">
+      ℹ️ v3.6.1은 <strong>업비트 원화마켓 전 종목 정밀 수집 전용</strong>입니다. AI(Gemini/ChatGPT) 분석에는 <strong>분석용 경량 JSON</strong>(전 종목 핵심 호가·수급·7개 시간대 지표 포함)을 권장하며, 전체 원본 캔들/호가/체결이 필요할 때는 <strong>전체 원본 JSON</strong>을 사용하세요.
+    </div>
+
+    <section class="grid" id="summaryGrid"></section>
+
+    <section class="controls">
+      <input type="text" id="searchInput" placeholder="종목코드 또는 한글명 검색 (예: KRW-BTC, 비트코인)" />
+      <select id="statusFilter">
+        <option value="ALL">전체 상태</option>
+        <option value="OK">정상 (OK)</option>
+        <option value="PARTIAL">부분 수집 (PARTIAL)</option>
+        <option value="FAILED">실패 (FAILED)</option>
+        <option value="STALE">오래된 데이터 (STALE)</option>
+      </select>
+      <select id="riskFilter">
+        <option value="ALL">전체 위험등급</option>
+        <option value="MAJOR">메이저 코인</option>
+        <option value="WARNING">투자유의 종목</option>
+        <option value="NORMAL">일반 종목</option>
+      </select>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>종목</th>
+            <th>상태 / 위험 / 최신성</th>
+            <th>현재가 (KRW)</th>
+            <th>등락률</th>
+            <th>24h 거래대금</th>
+            <th>스프레드</th>
+            <th>5분 체결강도</th>
+            <th>30분 수급완전성</th>
+            <th>RSI(15m)</th>
+            <th>데이터 경과</th>
+          </tr>
+        </thead>
+        <tbody id="marketTbody">
+          <tr><td colspan="10" style="text-align:center;color:#9ca3af;">데이터를 불러오는 중입니다...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

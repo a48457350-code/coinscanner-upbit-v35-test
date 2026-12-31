@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.cache/
+docs/data/full_market_data.json
+docs/data/full_market_data.json.gz
+docs/data/full_market_analysis_lite.json
+docs/data/full_market_analysis_lite.json.gz
